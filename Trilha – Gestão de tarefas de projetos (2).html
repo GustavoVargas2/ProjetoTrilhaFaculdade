@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trilha – Gestão de tarefas de projetos</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#140A3C;--surf:#21125C;--ink:#F6F2FF;--mut:#B7A9E6;--line:#3C2B80;--acc:#FF5CAA;--accs:#3F1D72;--onacc:#1A0838;--todo:#A99CD8;--doing:#F29A4B;--done:#5FD3B2;--bad:#FF7A8A;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 640px at -12% 45%,#E0489A66,#F08A4B22 45%,transparent 70%),radial-gradient(760px 560px at 105% 0%,#8A3FE05A,transparent 65%),var(--bg);background-attachment:fixed;min-height:100vh;color:var(--ink);font:400 15px/1.5 Manrope,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--surf);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em;margin-right:8px}
+.nav{display:flex;gap:4px;flex:1}
+.nav button{border:0;background:none;padding:8px 14px;border-radius:8px;color:var(--mut);font-weight:600}
+.nav button.on{background:var(--accs);color:var(--acc)}
+.me{display:flex;align-items:center;gap:10px;font-weight:600}
+.link{border:0;background:none;color:var(--mut);text-decoration:underline;padding:4px}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.btn{border:0;background:var(--acc);color:var(--onacc);padding:9px 16px;border-radius:8px;font-weight:700}
+.btn.sec{background:var(--surf);color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:none;color:var(--bad);border:1px solid var(--line)}
+.sel{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surf)}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accs);color:var(--acc);font-size:11px;font-weight:800;border:2px solid var(--surf);margin-left:-6px}
+.avs{display:flex;padding-left:6px}.me .av{margin:0;width:32px;height:32px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pc{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left;width:100%}
+.pc{cursor:pointer}.pc h3{margin:0;font-size:18px}.mut{color:var(--mut);font-size:13px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--done)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(250px,1fr));gap:16px;overflow-x:auto;align-items:start}
+.col{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:12px;padding:12px;min-height:220px;border-top:4px solid var(--c)}
+.col.over{outline:2px dashed var(--acc)}
+.col h2{font-size:15px;margin:2px 4px 12px;display:flex;justify-content:space-between}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;cursor:grab;display:flex;flex-direction:column;gap:8px}
+.card b{font-weight:600;cursor:pointer;text-align:left;border:0;background:none;padding:0}
+.card .av{margin:0}.late{color:var(--bad);font-weight:700}
+.mv{display:flex;gap:4px}.mv button{border:1px solid var(--line);background:none;border-radius:6px;padding:0 8px;line-height:24px}
+.tag{font-size:12px;background:var(--accs);color:var(--acc);padding:1px 8px;border-radius:99px;align-self:flex-start}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surf)}
+.dow{padding:8px;text-align:center;font-weight:700;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
+.day{min-height:104px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.day.off{background:color-mix(in srgb,var(--line) 30%,transparent)}.day .n{font-size:12px;color:var(--mut)}
+.day.today .n{background:var(--acc);color:var(--onacc);border-radius:99px;padding:0 7px;align-self:flex-start;font-weight:800}
+.chip{font-size:12px;text-align:left;border:0;border-left:3px solid var(--c);background:var(--accs);border-radius:4px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.chip.dl{background:var(--ink);color:var(--surf);border-left-color:var(--bad);font-weight:700}
+.wrap{overflow-x:auto}
+.auth{box-shadow:0 0 80px #E0489A40;max-width:400px;margin:8vh auto;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:28px}
+.auth .brand{font-size:28px;display:block;margin-bottom:4px}
+.tabs{display:flex;gap:4px;margin:18px 0}.tabs button{flex:1;border:0;border-bottom:2px solid var(--line);background:none;padding:8px;font-weight:700;color:var(--mut)}.tabs button.on{border-color:var(--acc);color:var(--acc)}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=password],input[type=date],.f select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surf);color:var(--ink);padding:24px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(10,15,30,.5)}
+dialog h2{margin:0 0 4px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}
+.empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:12px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surf);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+const TODAY='2026-12-02';
+const ST=[['todo','A fazer','var(--todo)'],['doing','Em andamento','var(--doing)'],['done','Concluído','var(--done)']];
+let U=[{id:1,n:'Ana Souza',e:'ana@exemplo.com',p:'123456'},{id:2,n:'Bruno Lima',e:'bruno@exemplo.com',p:'123456'},{id:3,n:'Carla Mendes',e:'carla@exemplo.com',p:'123456'},{id:4,n:'Diego Alves',e:'diego@exemplo.com',p:'123456'}];
+let P=[{id:1,n:'Lançamento do app',due:'2026-12-18',m:[1,2,3],o:1},{id:2,n:'Campanha de fim de ano',due:'2026-12-23',m:[1,3,4],o:3}];
+let T=[
+{id:1,p:1,t:'Definir escopo da versão 1.0',w:1,due:'2026-12-01',s:'done'},
+{id:2,p:1,t:'Protótipo das telas de login',w:3,due:'2026-12-04',s:'doing'},
+{id:3,p:1,t:'Configurar ambiente de testes',w:2,due:'2026-12-01',s:'todo'},
+{id:4,p:1,t:'Validar fluxo com o parceiro',w:1,due:'2026-12-10',s:'todo'},
+{id:5,p:1,t:'Revisão final e publicação',w:2,due:'2026-12-18',s:'todo'},
+{id:6,p:2,t:'Briefing de peças gráficas',w:4,due:'2026-12-03',s:'doing'},
+{id:7,p:2,t:'Aprovar cronograma de posts',w:3,due:'2026-12-09',s:'todo'},
+{id:8,p:2,t:'Relatório de resultados',w:1,due:'2026-12-23',s:'todo'}];
+let me=null,mode='in',view='proj',cur='all',cy=2026,cm=11,nid=100,drag=null,tmr;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const user=id=>U.find(u=>u.id==id),proj=id=>P.find(p=>p.id==id);
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const av=id=>{const u=user(id);return u?`<span class="av" title="${esc(u.n)}">${ini(u.n)}</span>`:''};
+const sh=s=>s?s.slice(8)+'/'+s.slice(5,7):'sem prazo';
+const myP=()=>P.filter(p=>p.m.includes(me.id));
+const vis=()=>{const ids=myP().map(p=>p.id);return T.filter(t=>ids.includes(t.p)&&(cur==='all'||t.p==cur))};
+const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>e.classList.remove('on'),2200)};
+
+function render(){
+  if(!me){return renderAuth()}
+  const nav=[['proj','Projetos'],['board','Quadro Kanban'],['cal','Calendário']];
+  $('#app').innerHTML=`<header class="top"><span class="brand">Trilha</span>
+  <nav class="nav">${nav.map(([k,l])=>`<button class="${view===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</nav>
+  <div class="me">${av(me.id)}<span>${esc(me.n)}</span><button class="link" onclick="logout()">Sair</button></div></header>
+  <main>${view==='proj'?vProj():view==='board'?vBoard():vCal()}</main>`;
+}
+function go(v){view=v;render()}
+function logout(){me=null;mode='in';render()}
+
+/* Autenticação */
+function renderAuth(){
+  $('#app').innerHTML=`<div class="auth"><span class="brand">Trilha</span><span class="mut">Gestão de tarefas para equipes de projeto</span>
+  <div class="tabs"><button class="${mode==='in'?'on':''}" onclick="mode='in';render()">Entrar</button><button class="${mode==='up'?'on':''}" onclick="mode='up';render()">Criar conta</button></div>
+  <div class="f">${mode==='up'?`<label for="n">Nome completo</label><input type="text" id="n">`:''}
+  <label for="e">E-mail</label><input type="email" id="e" value="${mode==='in'?'ana@exemplo.com':''}">
+  <label for="p">Senha</label><input type="password" id="p" value="${mode==='in'?'123456':''}" placeholder="Mínimo de 6 caracteres"></div>
+  <div class="err" id="err"></div>
+  <button class="btn" style="width:100%;margin-top:8px" onclick="${mode==='in'?'login()':'signup()'}">${mode==='in'?'Entrar':'Criar conta'}</button>
+  ${mode==='in'?'<p class="mut">Acesso de demonstração já preenchido.</p>':''}</div>`;
+}
+function login(){const u=U.find(x=>x.e===$('#e').value.trim().toLowerCase()&&x.p===$('#p').value);
+  if(!u){$('#err').textContent='E-mail ou senha incorretos. Confira os dados e tente de novo.';return}
+  me=u;view='proj';cur='all';render()}
+function signup(){const n=$('#n').value.trim(),e=$('#e').value.trim().toLowerCase(),p=$('#p').value;
+  const er=m=>$('#err').textContent=m;
+  if(!n)return er('Informe seu nome.');if(!/^\S+@\S+\.\S+$/.test(e))return er('Informe um e-mail válido.');
+  if(p.length<6)return er('A senha precisa ter ao menos 6 caracteres.');
+  if(U.some(x=>x.e===e))return er('Este e-mail já tem cadastro. Use a aba Entrar.');
+  me={id:nid++,n,e,p};U.push(me);view='proj';cur='all';render();toast('Conta criada. Bem-vindo à Trilha!')}
+
+/* Projetos */
+function vProj(){
+  const ps=myP();
+  return `<div class="bar"><h1>Meus projetos</h1><button class="btn" onclick="projModal()">Novo projeto</button></div>`+
+  (ps.length?`<div class="grid">${ps.map(p=>{const ts=T.filter(t=>t.p===p.id),d=ts.filter(t=>t.s==='done').length,pc=ts.length?Math.round(d/ts.length*100):0,
+    left=Math.round((new Date(p.due)-new Date(TODAY))/864e5);
+    return `<div class="pc" tabindex="0" role="button" onclick="cur=${p.id};go('board')" onkeydown="if(event.key==='Enter')this.click()"><div class="row"><h3>${esc(p.n)}</h3><span class="mut">${left<0?'Atrasado':left+' dias'}</span></div>
+    <span class="mut">Prazo final: ${p.due.split('-').reverse().join('/')}</span>
+    <div><div class="row mut"><span>${d} de ${ts.length} tarefas concluídas</span><span>${pc}%</span></div><div class="prog"><i style="width:${pc}%"></i></div></div>
+    <div class="row"><div class="avs">${p.m.map(av).join('')}</div>${p.o===me.id?`<button class="btn del" onclick="event.stopPropagation();delModal(${p.id})">Excluir</button>`:`<span class="mut">Criado por ${esc(user(p.o).n.split(' ')[0])}</span>`}</div></div>`}).join('')}</div>`
+  :`<div class="empty"><p><b>Você ainda não participa de nenhum projeto.</b></p><p>Crie o primeiro, defina o prazo e convide a equipe.</p><button class="btn" onclick="projModal()">Criar projeto</button></div>`);
+}
+function projModal(){
+  $('#dlg').innerHTML=`<h2>Novo projeto</h2><div class="f"><label for="pn">Nome do projeto</label><input type="text" id="pn">
+  <label for="pd">Prazo final</label><input type="date" id="pd" min="${TODAY}">
+  <label>Membros</label>${U.map(u=>`<label class="chk"><input type="checkbox" value="${u.id}" ${u.id===me.id?'checked disabled':''}> ${esc(u.n)}${u.id===me.id?' (você)':''}</label>`).join('')}</div>
+  <div class="err" id="derr"></div><div class="acts"><button class="btn sec" onclick="$('#dlg').close()">Cancelar</button><button class="btn" onclick="saveProj()">Criar projeto</button></div>`;
+  $('#dlg').showModal()}
+function saveProj(){const n=$('#pn').value.trim(),d=$('#pd').value;
+  if(!n||!d){$('#derr').textContent='Informe o nome e o prazo final do projeto.';return}
+  const m=[me.id,...[...document.querySelectorAll('#dlg input[type=checkbox]:checked:not(:disabled)')].map(c=>+c.value)];
+  const p={id:nid++,n,due:d,m,o:me.id};P.push(p);$('#dlg').close();cur=p.id;go('board');toast('Projeto criado')}
+
+function delModal(id){const p=proj(id);if(!p||p.o!==me.id){toast('Só quem criou o projeto pode excluí-lo');return}
+  const n=T.filter(t=>t.p===id).length;
+  $('#dlg').innerHTML=`<h2>Excluir projeto?</h2><p>O projeto <b>${esc(p.n)}</b> e suas ${n} tarefa(s) serão removidos para todos os membros. Essa ação não pode ser desfeita.</p><div class="acts"><button class="btn sec" onclick="$('#dlg').close()">Cancelar</button><button class="btn del" onclick="delProj(${id})">Excluir projeto</button></div>`;$('#dlg').showModal()}
+function delProj(id){const p=proj(id);if(!p||p.o!==me.id){$('#dlg').close();toast('Só quem criou o projeto pode excluí-lo');return}
+  P=P.filter(x=>x.id!==id);T=T.filter(t=>t.p!==id);cur='all';$('#dlg').close();go('proj');toast('Projeto excluído')}
+
+/* Seletor de projeto */
+function picker(){const ps=myP();if(cur!=='all'&&!ps.some(p=>p.id==cur))cur='all';
+  return `<select class="sel" aria-label="Projeto" onchange="cur=this.value==='all'?'all':+this.value;render()"><option value="all">Todos os projetos</option>${ps.map(p=>`<option value="${p.id}" ${cur==p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select>`}
+
+/* Kanban */
+function vBoard(){
+  const ts=vis();
+  if(!myP().length)return `<div class="empty"><p>Crie um projeto para começar a organizar tarefas.</p><button class="btn" onclick="projModal()">Criar projeto</button></div>`;
+  return `<div class="bar"><h1>Quadro Kanban</h1><div class="row">${picker()}${cur!=='all'&&proj(cur).o===me.id?`<button class="btn del" onclick="delModal(${cur})">Excluir projeto</button>`:''}<button class="btn" onclick="taskModal()">Nova tarefa</button></div></div>
+  <div class="cols">${ST.map(([k,l,c],i)=>{const items=ts.filter(t=>t.s===k);
+  return `<section class="col" style="--c:${c}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,'${k}')">
+  <h2>${l}<span class="mut">${items.length}</span></h2>${items.map(t=>card(t,i)).join('')||'<p class="mut" style="text-align:center">Nenhuma tarefa aqui.</p>'}</section>`}).join('')}</div>
+  <p class="mut">Arraste os cartões entre as colunas ou use as setas.</p>`}
+function card(t,i){const late=t.due<TODAY&&t.s!=='done';
+  return `<div class="card" draggable="true" ondragstart="drag=${t.id}">
+  ${cur==='all'?`<span class="tag">${esc(proj(t.p).n)}</span>`:''}
+  <b onclick="taskModal(${t.id})">${esc(t.t)}</b>
+  <div class="row"><span class="${late?'late':'mut'}">${late?'Atrasada · ':''}${sh(t.due)}</span>${av(t.w)}</div>
+  <div class="row"><span class="mv"><button aria-label="Mover para a esquerda" ${i===0?'disabled':''} onclick="mv(${t.id},${i-1})">‹</button><button aria-label="Mover para a direita" ${i===2?'disabled':''} onclick="mv(${t.id},${i+1})">›</button></span>
+  ${t.s!=='done'?`<button class="link" onclick="mv(${t.id},2)">Concluir</button>`:''}</div></div>`}
+function mv(id,i){const t=T.find(x=>x.id===id);t.s=ST[i][0];render();if(i===2)toast('Tarefa concluída')}
+function drop(e,k){e.preventDefault();const t=T.find(x=>x.id===drag);if(t){t.s=k;render()}}
+
+/* Tarefa */
+function taskModal(id){
+  const t=id?T.find(x=>x.id===id):{p:cur==='all'?myP()[0].id:cur,t:'',w:me.id,due:'',s:'todo'};
+  const ps=myP();
+  $('#dlg').innerHTML=`<h2>${id?'Editar tarefa':'Nova tarefa'}</h2><div class="f">
+  <label for="tt">Título</label><input type="text" id="tt" value="${esc(t.t)}">
+  <label for="tp">Projeto</label><select id="tp" onchange="fillW()">${ps.map(p=>`<option value="${p.id}" ${p.id==t.p?'selected':''}>${esc(p.n)}</option>`).join('')}</select>
+  <label for="tw">Responsável</label><select id="tw"></select>
+  <label for="td">Prazo</label><input type="date" id="td" value="${t.due}">
+  <label for="ts">Status</label><select id="ts">${ST.map(([k,l])=>`<option value="${k}" ${k===t.s?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="err" id="derr"></div><div class="acts">${id?`<button class="btn del" onclick="delT(${id})">Excluir</button>`:''}<button class="btn sec" onclick="$('#dlg').close()">Cancelar</button><button class="btn" onclick="saveT(${id||0})">Salvar tarefa</button></div>`;
+  $('#dlg').showModal();fillW(t.w)}
+function fillW(w){const p=proj($('#tp').value);$('#tw').innerHTML=p.m.map(i=>`<option value="${i}" ${i==(w||me.id)?'selected':''}>${esc(user(i).n)}</option>`).join('')}
+function saveT(id){const t=$('#tt').value.trim(),d=$('#td').value;
+  if(!t||!d){$('#derr').textContent='Informe o título e o prazo da tarefa.';return}
+  const o={p:+$('#tp').value,t,w:+$('#tw').value,due:d,s:$('#ts').value};
+  if(id)Object.assign(T.find(x=>x.id===id),o);else T.push({id:nid++,...o});
+  $('#dlg').close();render();toast('Tarefa salva')}
+function delT(id){T=T.filter(x=>x.id!==id);$('#dlg').close();render();toast('Tarefa excluída')}
+
+/* Calendário */
+function vCal(){
+  if(!myP().length)return `<div class="empty"><p>Crie um projeto para acompanhar prazos no calendário.</p><button class="btn" onclick="projModal()">Criar projeto</button></div>`;
+  const first=new Date(cy,cm,1).getDay(),nd=new Date(cy,cm+1,0).getDate(),ts=vis(),ps=myP().filter(p=>cur==='all'||p.id==cur);
+  const cells=[];for(let i=0;i<first;i++)cells.push('<div class="day off"></div>');
+  for(let d=1;d<=nd;d++){const s=`${cy}-${String(cm+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dl=ps.filter(p=>p.due===s).map(p=>`<span class="chip dl">Prazo final: ${esc(p.n)}</span>`).join('');
+    const tk=ts.filter(t=>t.due===s).map(t=>`<button class="chip" style="--c:${ST.find(x=>x[0]===t.s)[2]}" onclick="taskModal(${t.id})" title="${esc(t.t)}">${t.s==='done'?'✓ ':''}${esc(t.t)}</button>`).join('');
+    cells.push(`<div class="day ${s===TODAY?'today':''}"><span class="n">${d}</span>${dl}${tk}</div>`)}
+  const mn=new Date(cy,cm,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  return `<div class="bar"><h1>Calendário</h1><div class="row">${picker()}<button class="btn sec" aria-label="Mês anterior" onclick="nm(-1)">‹</button><b style="min-width:130px;text-align:center;text-transform:capitalize">${mn}</b><button class="btn sec" aria-label="Próximo mês" onclick="nm(1)">›</button></div></div>
+  <div class="wrap"><div class="cal">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells.join('')}</div></div>
+  <p class="mut">Clique em uma tarefa para editar. A barra lateral colorida indica o status: cinza a fazer, amarelo em andamento, verde concluída.</p>`}
+function nm(d){cm+=d;if(cm<0){cm=11;cy--}if(cm>11){cm=0;cy++}render()}
+render();
+</script></body></html>
